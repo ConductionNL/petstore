@@ -33,7 +33,7 @@ namespace OCA\PetStore\Controller;
 
 use OCA\PetStore\AppInfo\Application;
 use OCA\PetStore\Service\ActionAuthService;
-use OCA\PetStore\Service\SettingsService;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -85,7 +85,7 @@ class OrderController extends Controller {
 	 *
 	 * @param IRequest $request The request object.
 	 * @param ActionAuthService $actionAuthService ADR-023 action authorization.
-	 * @param SettingsService $settingsService For the OpenRegister availability check.
+	 * @param IAppManager $appManager For the OpenRegister availability check.
 	 * @param IUserSession $userSession The current user session (auth source).
 	 * @param ContainerInterface $container Service locator for OpenRegister's ObjectService.
 	 * @param LoggerInterface $logger The logger.
@@ -97,7 +97,7 @@ class OrderController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private ActionAuthService $actionAuthService,
-		private SettingsService $settingsService,
+		private IAppManager $appManager,
 		private IUserSession $userSession,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
@@ -152,7 +152,7 @@ class OrderController extends Controller {
 			);
 		}
 
-		if ($this->settingsService->isOpenRegisterAvailable() === false) {
+		if ($this->appManager->isInstalled('openregister') === false) {
 			return new JSONResponse(
 				['message' => 'Order storage is unavailable'],
 				Http::STATUS_SERVICE_UNAVAILABLE

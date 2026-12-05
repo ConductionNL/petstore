@@ -100,7 +100,7 @@ class PortalActionController extends Controller {
 	/**
 	 * OpenRegister's object service, resolved lazily by FQCN so petstore
 	 * keeps zero compile-time OpenRegister coupling (same pattern as
-	 * SettingsService and portaliq's reader/writer).
+	 * OrderController and portaliq's reader/writer).
 	 */
 	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
 
