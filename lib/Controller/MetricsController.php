@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace OCA\PetStore\Controller;
 
 use OCA\PetStore\AppInfo\Application;
-use OCA\PetStore\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -62,8 +61,7 @@ class MetricsController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object
-	 * @param SettingsService $settingsService For OpenRegister availability check
-	 * @param IAppManager $appManager For reading the deployed app version
+	 * @param IAppManager $appManager For the OpenRegister availability check and the deployed app version
 	 * @param LoggerInterface $logger The logger
 	 *
 	 * @return void
@@ -72,7 +70,6 @@ class MetricsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private SettingsService $settingsService,
 		private IAppManager $appManager,
 		private LoggerInterface $logger,
 	) {
@@ -112,7 +109,7 @@ class MetricsController extends Controller {
 	public function index(): DataDisplayResponse {
 		try {
 			$prefix = self::METRIC_PREFIX;
-			$healthy = (int)$this->settingsService->isOpenRegisterAvailable();
+			$healthy = (int)$this->appManager->isInstalled('openregister');
 			$version = $this->appManager->getAppVersion(appId: Application::APP_ID);
 
 			$lines = [

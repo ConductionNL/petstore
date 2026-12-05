@@ -33,7 +33,6 @@ declare(strict_types=1);
 namespace OCA\PetStore\Controller;
 
 use OCA\PetStore\AppInfo\Application;
-use OCA\PetStore\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -56,8 +55,7 @@ class HealthController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object
-	 * @param SettingsService $settingsService For OpenRegister availability check
-	 * @param IAppManager $appManager For reading the deployed app version
+	 * @param IAppManager $appManager For the OpenRegister availability check and the deployed app version
 	 * @param LoggerInterface $logger The logger
 	 *
 	 * @return void
@@ -66,7 +64,6 @@ class HealthController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private SettingsService $settingsService,
 		private IAppManager $appManager,
 		private LoggerInterface $logger,
 	) {
@@ -79,7 +76,7 @@ class HealthController extends Controller {
 	 * This is the app's only anonymously-reachable endpoint, and it had no
 	 * volume ceiling at all: an unauthenticated caller could poll it as fast
 	 * as the server would answer, and each call reaches through to
-	 * SettingsService::isOpenRegisterAvailable(). ADR-082 requires every
+	 * IAppManager::isInstalled('openregister'). ADR-082 requires every
 	 * public endpoint to carry one.
 	 *
 	 * The ceiling is deliberately generous — 240/minute, the same value
@@ -97,7 +94,7 @@ class HealthController extends Controller {
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function index(): JSONResponse {
 		try {
-			$openRegister = $this->settingsService->isOpenRegisterAvailable();
+			$openRegister = $this->appManager->isInstalled('openregister');
 			$status = 'degraded';
 			$httpStatus = Http::STATUS_SERVICE_UNAVAILABLE;
 			if ($openRegister === true) {

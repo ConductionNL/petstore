@@ -40,7 +40,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\PetStore\Dashboard\ExampleWidget;
 use OCA\PetStore\Listener\DeepLinkRegistrationListener;
 use OCA\PetStore\Listener\OrderCustomerListener;
-use OCA\PetStore\Mcp\ExampleToolProvider;
+use OCA\PetStore\Listener\McpToolProvidersListener;
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -72,10 +73,23 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings(PHPMD.StaticAccess) The AppHost autoload prelude is static by design (gate-64).
 	 *
 	 * @spec openspec/changes/add-order-customer-reference/specs/pet-catalog-domain/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
+		// AppHost settings plane (OpenRegister ADR-066): OpenRegister's generic
+		// settings service, settings controller and preferences controller
+		// replace petstore's own copies. The prelude comes first, before any
+		// OpenRegister class is named.
+		OpenRegisterAutoloader::register();
+		$leafRegistration = 'OCA\\OpenRegister\\AppHost\\LeafRegistration';
+		if (class_exists($leafRegistration) === true) {
+			$leaf = new $leafRegistration(context: $context, appId: self::APP_ID);
+			$leaf->registerSettingsServices(serviceNs: 'OCA\\PetStore\\Service');
+			$leaf->registerControllers(controllerNs: 'OCA\\PetStore\\Controller');
+		}
+
 		// Register deep link patterns with OpenRegister's unified search provider.
 		// Only fires when OpenRegister is installed and dispatches the event.
 		$context->registerEventListener(
@@ -88,12 +102,12 @@ class Application extends App implements IBootstrap {
 		// dashboard widgets.
 		$context->registerDashboardWidget(ExampleWidget::class);
 
-		// AI Chat Companion (hydra ADR-034/035): expose this app's capabilities to the in-app AI
-		// by registering an IMcpToolProvider under the alias OCA\OpenRegister\Mcp\IMcpToolProvider::{appId}.
-		// OpenRegister's McpToolsService discovers providers by this alias. See lib/Mcp/ExampleToolProvider.php.
-		$context->registerServiceAlias(
-			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . self::APP_ID,
-			ExampleToolProvider::class
+		// AI Chat Companion (hydra ADR-034/035): expose this app's capabilities to the in-app AI.
+		// OpenRegister dispatches RegisterMcpToolProvidersEvent when it collects tool providers;
+		// the listener registers lib/Mcp/ExampleToolProvider.php on it.
+		$context->registerEventListener(
+			event: RegisterMcpToolProvidersEvent::class,
+			listener: McpToolProvidersListener::class
 		);
 
 	}//end register()

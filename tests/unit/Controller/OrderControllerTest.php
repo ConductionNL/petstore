@@ -33,10 +33,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\PetStore\Controller\OrderController;
 use OCA\PetStore\Service\ActionAuthService;
-use OCA\PetStore\Service\SettingsService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\App\IAppManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -67,11 +67,11 @@ class OrderControllerTest extends TestCase {
 	private ActionAuthService&MockObject $actionAuthService;
 
 	/**
-	 * Mock SettingsService.
+	 * Mock IAppManager.
 	 *
-	 * @var SettingsService&MockObject
+	 * @var IAppManager&MockObject
 	 */
-	private SettingsService&MockObject $settingsService;
+	private IAppManager&MockObject $appManager;
 
 	/**
 	 * Mock IUserSession.
@@ -111,7 +111,7 @@ class OrderControllerTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->actionAuthService = $this->createMock(ActionAuthService::class);
-		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->appManager = $this->createMock(IAppManager::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -119,7 +119,7 @@ class OrderControllerTest extends TestCase {
 		$this->controller = new OrderController(
 			request: $this->request,
 			actionAuthService: $this->actionAuthService,
-			settingsService: $this->settingsService,
+			appManager: $this->appManager,
 			userSession: $this->userSession,
 			container: $this->container,
 			logger: $this->logger,
@@ -196,7 +196,7 @@ class OrderControllerTest extends TestCase {
 			->method('requireAction')
 			->with(user: $user, action: 'order.cancel');
 
-		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->appManager->method('isInstalled')->with('openregister')->willReturn(true);
 
 		$order = new ObjectEntity();
 		$order->setObject(['id' => 'order-1', 'status' => 'placed']);
@@ -232,7 +232,7 @@ class OrderControllerTest extends TestCase {
 		$user = $this->signedInUser('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->actionAuthService->method('requireAction');
-		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->appManager->method('isInstalled')->with('openregister')->willReturn(true);
 
 		$order = new ObjectEntity();
 		$order->setObject(['id' => 'order-1', 'status' => 'delivered']);
@@ -259,7 +259,7 @@ class OrderControllerTest extends TestCase {
 		$user = $this->signedInUser('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->actionAuthService->method('requireAction');
-		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->appManager->method('isInstalled')->with('openregister')->willReturn(true);
 
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturn(null);
