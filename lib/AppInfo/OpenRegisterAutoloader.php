@@ -32,6 +32,8 @@ use OCP\Server;
  * in sorted app-id order, so OpenRegister's classes are not always loadable
  * yet when a leaf registers. This adds a PSR-4 loader over OpenRegister's
  * `lib/` through public API only. It never throws, and a second call is a no-op.
+ *
+ * @spec openspec/specs/settings-management/spec.md#req-cfg-001-read-current-settings
  */
 final class OpenRegisterAutoloader {
 	/**
@@ -45,6 +47,10 @@ final class OpenRegisterAutoloader {
 	 * Add the loader when OpenRegister is enabled.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Runs before the app container exists, so it reads the server container.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#req-cfg-001-read-current-settings
 	 */
 	public static function register(): void {
 		if (self::$registered === true) {

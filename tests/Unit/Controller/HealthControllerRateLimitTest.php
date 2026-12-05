@@ -50,7 +50,7 @@ class HealthControllerRateLimitTest extends TestCase {
 			'HealthController::index is anonymously reachable and MUST carry '
 			. '#[AnonRateLimit] per ADR-082 — without it an unauthenticated '
 			. 'caller can poll it as fast as the server answers, and each call '
-			. 'reaches through to IAppManager::isInstalled('openregister').'
+			. 'reaches through to IAppManager::isInstalled(openregister).'
 		);
 	}
 

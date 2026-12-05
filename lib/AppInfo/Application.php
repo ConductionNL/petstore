@@ -72,6 +72,7 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings(PHPMD.StaticAccess) The AppHost autoload prelude is static by design (gate-64).
 	 *
 	 * @spec openspec/changes/add-order-customer-reference/specs/pet-catalog-domain/spec.md
 	 */
