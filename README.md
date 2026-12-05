@@ -289,9 +289,9 @@ Companion (a floating assistant rendered by `CnAppRoot` from
   implements `OCA\OpenRegister\Mcp\IMcpToolProvider` and exposes two trivial
   tools: `app-template.ping` (echoes a message) and `app-template.describeApp`
   (returns the app id, version, and name).
-- `lib/AppInfo/Application.php` — registers the provider under the service
-  alias `OCA\OpenRegister\Mcp\IMcpToolProvider::{appId}`; OpenRegister's
-  `McpToolsService` discovers per-app providers by exactly that alias.
+- `lib/Listener/McpToolProvidersListener.php` — registers the provider when
+  OpenRegister dispatches `RegisterMcpToolProvidersEvent`; `lib/AppInfo/Application.php`
+  wires the listener with `registerEventListener()`.
 - `tests/Stubs/Mcp/IMcpToolProvider.php` — a stand-in for the interface until
   openregister PR #1466 (Codeberg, pre-migration — not migrated to GitHub)
   merges; once the openregister app is installed alongside your app the real
@@ -300,8 +300,8 @@ Companion (a floating assistant rendered by `CnAppRoot` from
 
 **To wire up your app:**
 
-1. Rename `ExampleToolProvider` → `{YourApp}ToolProvider` (update the alias in
-   `Application.php` and the test).
+1. Rename `ExampleToolProvider` → `{YourApp}ToolProvider` (update the listener
+   and the test).
 2. Replace the two example tools with real ones — each descriptor needs
    `id` (`{appId}.{toolName}`), `name`, `description`, and an `inputSchema`
    (JSON Schema object).
