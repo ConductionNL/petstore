@@ -39,8 +39,8 @@ use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\PetStore\Dashboard\ExampleWidget;
 use OCA\PetStore\Listener\DeepLinkRegistrationListener;
+use OCA\PetStore\Listener\McpToolProvidersListener;
 use OCA\PetStore\Listener\OrderCustomerListener;
-use OCA\PetStore\Mcp\ExampleToolProvider;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -101,12 +101,12 @@ class Application extends App implements IBootstrap {
 		// dashboard widgets.
 		$context->registerDashboardWidget(ExampleWidget::class);
 
-		// AI Chat Companion (hydra ADR-034/035): expose this app's capabilities to the in-app AI
-		// by registering an IMcpToolProvider under the alias OCA\OpenRegister\Mcp\IMcpToolProvider::{appId}.
-		// OpenRegister's McpToolsService discovers providers by this alias. See lib/Mcp/ExampleToolProvider.php.
-		$context->registerServiceAlias(
-			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . self::APP_ID,
-			ExampleToolProvider::class
+		// AI Chat Companion (hydra ADR-034/035): expose this app's capabilities to the in-app AI.
+		// OpenRegister dispatches RegisterMcpToolProvidersEvent when it collects tool providers;
+		// the listener registers lib/Mcp/ExampleToolProvider.php on it.
+		$context->registerEventListener(
+			event: 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent',
+			listener: McpToolProvidersListener::class
 		);
 
 	}//end register()
