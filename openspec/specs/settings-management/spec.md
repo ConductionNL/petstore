@@ -12,6 +12,13 @@ built_by: openspec/changes/example-change
 > `lib/Controller/SettingsController.php` + `lib/Service/SettingsService.php` in
 > the template's own code. Apps built from this template should replace this
 > content with their own settings REQs.
+>
+> Since OpenRegister's AppHost settings plane (ADR-066, openregister
+> `apphost-settings-plane`), petstore no longer ships these two classes:
+> `Application::register()` binds OpenRegister's `GenericSettingsController`,
+> `AppHostSettingsService` and `GenericPreferencesController` under petstore's
+> names, and the behaviour below is theirs. `CONFIG_KEYS` is the service's
+> `register` key.
 
 ## Purpose
 

@@ -24,25 +24,38 @@ declare(strict_types=1);
 
 namespace OCA\PetStore\Repair;
 
-use OCA\PetStore\Service\SettingsService;
+use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Repair step that initializes PetStore configuration via SettingsService.
+ * Repair step that imports PetStore's register through OpenRegister's app-scoped settings service.
+ *
+ * The service is OpenRegister's AppHostSettingsService, bound to the name
+ * `OCA\PetStore\Service\SettingsService` by Application::register(). It is
+ * resolved by name only after OpenRegister is known to be there, so petstore
+ * keeps no compile-time coupling.
  */
 class InitializeSettings implements IRepairStep {
 	/**
+	 * The container name OpenRegister's app-scoped settings service is bound to.
+	 */
+	private const SETTINGS_SERVICE = 'OCA\\PetStore\\Service\\SettingsService';
+
+	/**
 	 * Constructor for InitializeSettings.
 	 *
-	 * @param SettingsService $settingsService The settings service
+	 * @param IAppManager        $appManager Tells whether OpenRegister is there.
+	 * @param ContainerInterface $container  Resolves OpenRegister's settings service by name.
 	 * @param LoggerInterface $logger The logger interface
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private SettingsService $settingsService,
+		private IAppManager $appManager,
+		private ContainerInterface $container,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -68,7 +81,7 @@ class InitializeSettings implements IRepairStep {
 	public function run(IOutput $output): void {
 		$output->info('Initializing PetStore configuration...');
 
-		if ($this->settingsService->isOpenRegisterAvailable() === false) {
+		if ($this->appManager->isInstalled('openregister') === false) {
 			$output->warning(
 				'OpenRegister is not installed or enabled. Skipping auto-configuration.'
 			);
@@ -79,7 +92,7 @@ class InitializeSettings implements IRepairStep {
 		}
 
 		try {
-			$result = $this->settingsService->initializeConfiguration();
+			$result = $this->container->get(self::SETTINGS_SERVICE)->loadConfiguration(force: false);
 
 			if ($result['success'] === true) {
 				$version = ($result['version'] ?? 'unknown');

@@ -72,10 +72,23 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings(PHPMD.StaticAccess) The AppHost autoload prelude is static by design (gate-64).
 	 *
 	 * @spec openspec/changes/add-order-customer-reference/specs/pet-catalog-domain/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
+		// AppHost settings plane (OpenRegister ADR-066): OpenRegister's generic
+		// settings service, settings controller and preferences controller
+		// replace petstore's own copies. The prelude comes first, before any
+		// OpenRegister class is named.
+		OpenRegisterAutoloader::register();
+		$leafRegistration = 'OCA\\OpenRegister\\AppHost\\LeafRegistration';
+		if (class_exists($leafRegistration) === true) {
+			$leaf = new $leafRegistration(context: $context, appId: self::APP_ID);
+			$leaf->registerSettingsServices(serviceNs: 'OCA\\PetStore\\Service');
+			$leaf->registerControllers(controllerNs: 'OCA\\PetStore\\Controller');
+		}
+
 		// Register deep link patterns with OpenRegister's unified search provider.
 		// Only fires when OpenRegister is installed and dispatches the event.
 		$context->registerEventListener(
