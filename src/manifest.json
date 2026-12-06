@@ -355,6 +355,10 @@
 			"config": {
 				"register": "petstore",
 				"schema": "pet",
+				"actionsFrom": "openregister",
+				"actionsInclude": [
+					"reserve"
+				],
 				"documentationUrl": "https://petstore.conduction.nl",
 				"_note": "Product/catalog archetype for a single pet (ADR-062 rev3). The pet schema is small (name, category, status, tags, photoUrls, price, notes — 7 fields): one 2-column data widget covers it cleanly, so it is deliberately NOT split into 'Core'/'Process' groups the way procest's case is — splitting a 7-field schema would just scatter it across two thin cards with nothing distinct to separate (judgment call, ADR-062 rule 3 'don't split for splitting's sake'). The former summaryAggregates chip ('Orders for this pet') is now an in-grid stats-block, top-right of the data widget per rule 2, with the Related panel (category + orders) stacked below it in the same column — a real, useful KPI (how many orders reference this pet), not manufactured. The pet's photos and documents get a full-width Files leaf below — photoUrls is a URI array, so imagery is a primary content type here. The schema declares NO email/calendar/talk linkedType, so this record carries NO comms leaves (no vet-appointment calendar). The audit trail is a rarely-read history, so it stays a sidebar tab.",
 				"widgets": [

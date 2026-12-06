@@ -3,7 +3,7 @@
   "info": {
     "title": "PetStore Register",
     "description": "Categories, pets, and orders for the PetStore app.",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "features": [
     {
@@ -51,9 +51,71 @@
       "pet": {
         "slug": "pet",
         "icon": "Paw",
-        "version": "0.5.0",
+        "version": "0.6.0",
         "title": "Pet",
         "description": "A pet in the store.",
+        "configuration": {
+          "x-openregister-action": {
+            "reserve": {
+              "name": "Reserve",
+              "description": "Hold an available pet for someone; it is pending until it is sold or released.",
+              "label": {
+                "nl": "Reserveren",
+                "en": "Reserve"
+              },
+              "icon": "Paw",
+              "surfaces": [
+                "header"
+              ],
+              "inputs": {
+                "type": "object",
+                "required": [
+                  "reservedFor"
+                ],
+                "properties": {
+                  "reservedFor": {
+                    "type": "string",
+                    "title": "Reserved for"
+                  }
+                }
+              },
+              "when": {
+                "==": [
+                  {
+                    "var": "object.status"
+                  },
+                  "available"
+                ]
+              },
+              "whenMessage": {
+                "nl": "Alleen een beschikbaar huisdier kan gereserveerd worden.",
+                "en": "Only an available pet can be reserved."
+              },
+              "mode": "sync",
+              "steps": [
+                {
+                  "id": "reserve",
+                  "type": "openregister.object-write",
+                  "config": {
+                    "register": "petstore",
+                    "schema": "pet",
+                    "operation": "update",
+                    "match": [
+                      {
+                        "property": "uuid",
+                        "value": "{{ id }}"
+                      }
+                    ],
+                    "fields": {
+                      "status": "pending",
+                      "notes": "Reserved for {{inputs.reservedFor}}"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
         "type": "object",
         "required": ["name", "category", "status"],
         "x-schema-org": "schema:Product",
