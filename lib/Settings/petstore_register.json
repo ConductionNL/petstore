@@ -5,6 +5,14 @@
     "description": "Categories, pets, and orders for the PetStore app.",
     "version": "0.5.0"
   },
+  "features": [
+    {
+      "key": "orders",
+      "label": "Orders",
+      "description": "Take and track pet orders. Off hides the Orders page and its menu entry.",
+      "default": true
+    }
+  ],
   "x-openregister": {
     "type": "application",
     "app": "petstore",

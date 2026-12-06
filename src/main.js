@@ -7,6 +7,7 @@ import {
 	registerIcons,
 	registerTranslations,
 } from '@conduction/nextcloud-vue'
+import { loadState } from '@nextcloud/initial-state'
 import { loadTranslations, translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { createApp, h } from 'vue'
@@ -80,6 +81,34 @@ function tryLoadTranslations() {
 const RoutePageRenderer = { ...CnPageRenderer }
 
 /**
+ * Whether a page's `visibleIf.feature` toggle is on. The value is the admin's
+ * merged map (initial state `features`, served by the page controller from
+ * OpenRegister's settings plane); a toggle missing from it keeps the default
+ * the manifest declares. A page without a feature gate is always open.
+ *
+ * @param {object} page A manifest page.
+ * @param {object} manifest The bundled manifest (with `features[]`).
+ * @return {boolean}
+ */
+function featureOpen(page, manifest) {
+	const key = page.visibleIf && page.visibleIf.feature
+	if (typeof key !== 'string' || key === '') {
+		return true
+	}
+	let merged
+	try {
+		merged = loadState('petstore', 'features', null)
+	} catch {
+		merged = null
+	}
+	if (merged && typeof merged[key] === 'boolean') {
+		return merged[key]
+	}
+	const declared = (manifest.features || []).find((feature) => feature && feature.key === key)
+	return declared ? declared.default === true : true
+}
+
+/**
  * Build the vue-router config from the manifest. Each manifest page becomes
  * one route; the route's `name` IS `page.id` (per the lib's manifest contract).
  * Routes whose path declares a `:` parameter receive `props: true` so the
@@ -95,6 +124,10 @@ function routesFromManifest(manifest) {
 		path: page.route,
 		component: RoutePageRenderer,
 		props: page.route.includes(':'),
+		// A page whose feature is switched off answers like an unknown path: the
+		// menu already hides its entry, and a bookmark or shared link lands on
+		// the dashboard instead of the page.
+		beforeEnter: () => (featureOpen(page, manifest) ? true : '/'),
 	}))
 	// Catch-all: redirect unknown paths to the first page (the dashboard).
 	// vue-router 4 REMOVED the bare `path: '*'` wildcard — it matches nothing
