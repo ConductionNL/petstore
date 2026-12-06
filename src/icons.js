@@ -12,6 +12,7 @@
 // Generated from the app's own manifests; every name is verified to exist in
 // vue-material-design-icons.
 
+import AccountSearchOutline from 'vue-material-design-icons/AccountSearchOutline.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
 import Cash from 'vue-material-design-icons/Cash.vue'
 import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline.vue'
@@ -31,6 +32,7 @@ import TagOutline from 'vue-material-design-icons/TagOutline.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
 
 export default {
+	AccountSearchOutline,
 	BookOpenVariantOutline,
 	Cash,
 	ClipboardListOutline,

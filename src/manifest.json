@@ -45,6 +45,13 @@
 			}
 		},
 		{
+			"id": "Contacts",
+			"label": "Contacts",
+			"icon": "AccountSearchOutline",
+			"route": "Contacts",
+			"order": 50
+		},
+		{
 			"id": "Documentation",
 			"label": "Documentation",
 			"icon": "BookOpenVariantOutline",
@@ -800,6 +807,31 @@
 			},
 			"visibleIf": {
 				"feature": "orders"
+			}
+		},
+		{
+			"id": "Contacts",
+			"route": "/contacts",
+			"type": "dashboard",
+			"title": "Contacts",
+			"config": {
+				"widgets": [
+					{
+						"id": "contact-search",
+						"type": "contact-search",
+						"title": "Find a person in your address books and see the pets, orders and categories they are linked to"
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "contact-search",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
+				]
 			}
 		},
 		{
