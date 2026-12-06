@@ -52,6 +52,7 @@
         "Fulfilment & finance": "Afhandeling en financiën",
         "Ordered pet": "Besteld huisdier",
         "Invoice & documents": "Factuur en documenten",
+        "Delivery address": "Afleveradres",
         "Getting started": "Aan de slag",
         "Welcome to PetStore": "Welkom bij PetStore",
         "PetStore is the worked example for the Conduction stack: three schemas (category, pet, order) wired end to end. You will create one of each yourself, so by the end you have real records rather than a demo fixture.": "PetStore is het uitgewerkte voorbeeld voor het Conduction-platform: drie schema's (categorie, huisdier, bestelling) van begin tot eind aan elkaar geknoopt. Je maakt er zelf één van elk aan, zodat je aan het eind echte records hebt in plaats van een demofixture.",
@@ -69,7 +70,9 @@
         "Create an order": "Maak een bestelling aan",
         "That is the whole loop": "Dat is de hele cyclus",
         "Category, pet, order: three schemas, one register, related records, all through the shared object store. Every other app on the stack is built this way. PetStore is simply the smallest one that shows it.": "Categorie, huisdier, bestelling: drie schema's, één register, gerelateerde records, allemaal via de gedeelde objectopslag. Elke andere app op het platform is zo gebouwd. PetStore is simpelweg de kleinste die het laat zien.",
-        "Open the documentation to keep going": "Open de documentatie om verder te gaan"
+        "Open the documentation to keep going": "Open de documentatie om verder te gaan",
+        "Contacts": "Contactpersonen",
+        "Find a person in your address books and see the pets, orders and categories they are linked to": "Zoek een persoon in je adresboeken en zie aan welke huisdieren, bestellingen en categorieën die gekoppeld is"
     },
     "plurals": null
 }

@@ -25,8 +25,11 @@ namespace OCA\PetStore\Tests\Unit\Controller;
 
 use OCA\PetStore\Controller\DashboardController;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
 
 /**
  * Both routed entry points serve ONE template, and the catch-all must serve the
@@ -59,7 +62,11 @@ class DashboardControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->controller = new DashboardController($this->createMock(IRequest::class));
+		$this->controller = new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $this->createMock(originalClassName: IInitialState::class),
+			container: $this->createMock(originalClassName: ContainerInterface::class)
+		);
 
 	}//end setUp()
 
@@ -113,4 +120,80 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame(TemplateResponse::RENDER_AS_USER, $this->controller->page()->getRenderAs());
 
 	}//end testPageRendersInsideTheNextcloudChrome()
+
+	/**
+	 * Build a controller whose initial state records the lazy `features` provider.
+	 *
+	 * @param ContainerInterface $container The app container.
+	 * @param array              $provided  Receives the provider callbacks by key.
+	 *
+	 * @return DashboardController
+	 */
+	private function controllerRecording(ContainerInterface $container, array &$provided): DashboardController {
+		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			function (string $key, \Closure $closure) use (&$provided): void {
+				$provided[$key] = $closure;
+			}
+		);
+
+		return new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $initialState,
+			container: $container
+		);
+
+	}//end controllerRecording()
+
+	/**
+	 * The page hands the SPA the admin's merged toggles as initial state `features`.
+	 *
+	 * That is what the manifest runtime reads for `visibleIf: {feature: key}`, so
+	 * the Orders page follows the switch on the admin page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-001
+	 */
+	public function testPageProvidesTheMergedFeatureToggles(): void {
+		$settings = new class {
+			/**
+			 * The merged toggles.
+			 *
+			 * @return array<string, bool>
+			 */
+			public function getFeatures(): array {
+				return ['orders' => false];
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->with('OCA\\PetStore\\Service\\SettingsService')->willReturn($settings);
+
+		$provided = [];
+		$this->controllerRecording(container: $container, provided: $provided)->page();
+
+		$this->assertArrayHasKey(key: 'features', array: $provided);
+		$this->assertSame(expected: ['orders' => false], actual: $provided['features']());
+
+	}//end testPageProvidesTheMergedFeatureToggles()
+
+	/**
+	 * Without OpenRegister's settings plane the SPA gets an empty object, so every
+	 * toggle keeps the default the manifest declares and the page still renders.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-001
+	 */
+	public function testPageProvidesAnEmptyMapWithoutTheSettingsPlane(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('OpenRegister is not enabled'));
+
+		$provided = [];
+		$response = $this->controllerRecording(container: $container, provided: $provided)->page();
+
+		$this->assertSame(expected: 'index', actual: $response->getTemplateName());
+		$this->assertEquals(expected: new \stdClass(), actual: $provided['features']());
+
+	}//end testPageProvidesAnEmptyMapWithoutTheSettingsPlane()
 }//end class

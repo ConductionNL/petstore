@@ -12,6 +12,7 @@
 // Generated from the app's own manifests; every name is verified to exist in
 // vue-material-design-icons.
 
+import AccountSearchOutline from 'vue-material-design-icons/AccountSearchOutline.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
 import Cash from 'vue-material-design-icons/Cash.vue'
 import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline.vue'
@@ -21,6 +22,7 @@ import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.v
 import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import History from 'vue-material-design-icons/History.vue'
 import LinkVariant from 'vue-material-design-icons/LinkVariant.vue'
+import MapMarkerOutline from 'vue-material-design-icons/MapMarkerOutline.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import Package from 'vue-material-design-icons/Package.vue'
 import Paw from 'vue-material-design-icons/Paw.vue'
@@ -31,6 +33,7 @@ import TagOutline from 'vue-material-design-icons/TagOutline.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
 
 export default {
+	AccountSearchOutline,
 	BookOpenVariantOutline,
 	Cash,
 	ClipboardListOutline,
@@ -40,6 +43,7 @@ export default {
 	FolderOutline,
 	History,
 	LinkVariant,
+	MapMarkerOutline,
 	MapMarkerPath,
 	Package,
 	Paw,

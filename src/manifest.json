@@ -4,6 +4,14 @@
 	"dependencies": [
 		"openregister"
 	],
+	"features": [
+		{
+			"key": "orders",
+			"label": "Orders",
+			"description": "Take and track pet orders. Off hides the Orders page and its menu entry.",
+			"default": true
+		}
+	],
 	"menu": [
 		{
 			"id": "Dashboard",
@@ -31,7 +39,17 @@
 			"label": "Orders",
 			"icon": "ClipboardListOutline",
 			"route": "Orders",
-			"order": 40
+			"order": 40,
+			"visibleIf": {
+				"feature": "orders"
+			}
+		},
+		{
+			"id": "Contacts",
+			"label": "Contacts",
+			"icon": "AccountSearchOutline",
+			"route": "Contacts",
+			"order": 50
 		},
 		{
 			"id": "Documentation",
@@ -334,9 +352,15 @@
 			"route": "/examples/:id",
 			"type": "detail",
 			"title": "Pet",
+			"listNavigation": true,
 			"config": {
 				"register": "petstore",
 				"schema": "pet",
+				"actionsFrom": "openregister",
+				"actionsInclude": [
+					"reserve",
+					"mark-sold"
+				],
 				"documentationUrl": "https://petstore.conduction.nl",
 				"_note": "Product/catalog archetype for a single pet (ADR-062 rev3). The pet schema is small (name, category, status, tags, photoUrls, price, notes — 7 fields): one 2-column data widget covers it cleanly, so it is deliberately NOT split into 'Core'/'Process' groups the way procest's case is — splitting a 7-field schema would just scatter it across two thin cards with nothing distinct to separate (judgment call, ADR-062 rule 3 'don't split for splitting's sake'). The former summaryAggregates chip ('Orders for this pet') is now an in-grid stats-block, top-right of the data widget per rule 2, with the Related panel (category + orders) stacked below it in the same column — a real, useful KPI (how many orders reference this pet), not manufactured. The pet's photos and documents get a full-width Files leaf below — photoUrls is a URI array, so imagery is a primary content type here. The schema declares NO email/calendar/talk linkedType, so this record carries NO comms leaves (no vet-appointment calendar). The audit trail is a rarely-read history, so it stays a sidebar tab.",
 				"widgets": [
@@ -643,6 +667,9 @@
 				"sidebar": {
 					"enabled": false
 				}
+			},
+			"visibleIf": {
+				"feature": "orders"
 			}
 		},
 		{
@@ -654,7 +681,7 @@
 				"register": "petstore",
 				"schema": "order",
 				"documentationUrl": "https://petstore.conduction.nl",
-				"_note": "Transaction archetype for a customer order — ADR-062 rev3. The order schema is the shared cross-app Order primitive (26 fields incl. the new `pet` relation), so a single data card was the worst clip in the fleet (26 fields into a 6-field-height cell). Fixed by splitting field-scoped per rule 3: 'Order' (12 commercial fields — orderNumber/orderType/direction/counterparty/totals/dates) and 'Fulfilment & finance' (14 fields — pet, quantity, status, shipDate, complete, deposits, invoicing, state) via CnObjectDataWidget's include prop, laid out 1:1 (6/6) with an explicit fixed columns:2 (not left to the 3-col default). Related panel (pet) and the invoice/shipping Files leaf stack full-width below. DELIBERATE EXCEPTION to rule 2's KPI placement: round 1's summaryAggregates ('Items ordered', sum of quantity filtered to this order's own id) was dropped rather than converted to a stats-block — it was a thin, self-referential aggregate that only restated the order's own 'quantity' field (already visible in the data card) via a filter matching the object's own id; an order is atomic (no child line-items, no collection to summarize), so there is no real KPI to show here. Manufacturing an empty-content 4-wide card would be worse than no KPI at all. The order schema is atomic so there is NO object-list of sub-lines. The schema declares no email/calendar/talk linkedType, so this record carries NO comms leaves and NO meetings. Audit history stays a sidebar tab.",
+				"_note": "Transaction archetype for a customer order — ADR-062 rev3. The order schema is the shared cross-app Order primitive (26 fields incl. the new `pet` relation), so a single data card was the worst clip in the fleet (26 fields into a 6-field-height cell). Fixed by splitting field-scoped per rule 3: 'Order' (12 commercial fields — orderNumber/orderType/direction/counterparty/totals/dates) and 'Fulfilment & finance' (14 fields — pet, quantity, status, shipDate, complete, deposits, invoicing, state) via CnObjectDataWidget's include prop, laid out 1:1 (6/6) with an explicit fixed columns:2 (not left to the 3-col default). Related panel (pet) and the invoice/shipping Files leaf stack full-width below. DELIBERATE EXCEPTION to rule 2's KPI placement: round 1's summaryAggregates ('Items ordered', sum of quantity filtered to this order's own id) was dropped rather than converted to a stats-block — it was a thin, self-referential aggregate that only restated the order's own 'quantity' field (already visible in the data card) via a filter matching the object's own id; an order is atomic (no child line-items, no collection to summarize), so there is no real KPI to show here. Manufacturing an empty-content 4-wide card would be worse than no KPI at all. The order schema is atomic so there is NO object-list of sub-lines. The schema declares no email/calendar/talk linkedType, so this record carries NO comms leaves and NO meetings. Audit history stays a sidebar tab. The order's delivery address is a BAG nummeraanduiding (`deliveryAddressId`); the 4-wide 'Delivery address' card beside the related pet is OpenRegister's `external-register` leaf reading that address live from the BAG source (schema `bag-adres` in register `external-registers`), so the record's fields, fetch time and source come from the basisregistratie, not a copy. An order without one shows no card.",
 				"widgets": [
 					{
 						"id": "order-data",
@@ -691,6 +718,7 @@
 								"quantity",
 								"status",
 								"shipDate",
+								"deliveryAddressId",
 								"complete",
 								"projectReference",
 								"administrationId",
@@ -726,6 +754,24 @@
 						"icon": "LinkVariant"
 					},
 					{
+						"id": "order-delivery-address",
+						"type": "integration",
+						"integrationId": "external-register",
+						"title": "Delivery address",
+						"icon": "MapMarkerOutline",
+						"props": {
+							"register": "external-registers",
+							"schema": "bag-adres",
+							"keyValue": "@object.deliveryAddressId",
+							"display": [
+								"openbareRuimteNaam",
+								"huisnummer",
+								"postcode",
+								"woonplaatsNaam"
+							]
+						}
+					},
+					{
 						"id": "order-files",
 						"type": "integration",
 						"integrationId": "files",
@@ -755,14 +801,22 @@
 						"widgetId": "order-related",
 						"gridX": 0,
 						"gridY": 8,
-						"gridWidth": 12,
-						"gridHeight": 3
+						"gridWidth": 8,
+						"gridHeight": 4
+					},
+					{
+						"id": "3-2",
+						"widgetId": "order-delivery-address",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 4
 					},
 					{
 						"id": "4",
 						"widgetId": "order-files",
 						"gridX": 0,
-						"gridY": 11,
+						"gridY": 12,
 						"gridWidth": 12,
 						"gridHeight": 3
 					}
@@ -783,6 +837,34 @@
 						}
 					]
 				}
+			},
+			"visibleIf": {
+				"feature": "orders"
+			}
+		},
+		{
+			"id": "Contacts",
+			"route": "/contacts",
+			"type": "dashboard",
+			"title": "Contacts",
+			"config": {
+				"widgets": [
+					{
+						"id": "contact-search",
+						"type": "contact-search",
+						"title": "Find a person in your address books and see the pets, orders and categories they are linked to"
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "contact-search",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
+				]
 			}
 		},
 		{
