@@ -3,7 +3,7 @@
   "info": {
     "title": "PetStore Register",
     "description": "Categories, pets, and orders for the PetStore app.",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "features": [
     {
@@ -51,7 +51,7 @@
       "pet": {
         "slug": "pet",
         "icon": "Paw",
-        "version": "0.6.0",
+        "version": "0.7.0",
         "title": "Pet",
         "description": "A pet in the store.",
         "configuration": {
@@ -113,8 +113,85 @@
                   }
                 }
               ]
+            },
+            "mark-sold": {
+              "name": "Mark sold",
+              "description": "Record the sale and go on to the next pet.",
+              "label": {
+                "nl": "Verkocht",
+                "en": "Mark sold"
+              },
+              "icon": "Paw",
+              "surfaces": [
+                "header",
+                "row"
+              ],
+              "flow": "Mark sold",
+              "when": {
+                "!=": [
+                  {
+                    "var": "object.status"
+                  },
+                  "sold"
+                ]
+              },
+              "whenMessage": {
+                "nl": "Dit huisdier is al verkocht.",
+                "en": "This pet is already sold."
+              }
             }
-          }
+          },
+          "x-openregister-flows": [
+            {
+              "name": "Mark sold",
+              "app": "petstore",
+              "description": "The pet is sold: its status becomes sold, and the person goes on to the next pet in the list.",
+              "nodes": [
+                {
+                  "id": "start",
+                  "type": "openregister.trigger-manual",
+                  "config": {
+                    "next": "next"
+                  }
+                },
+                {
+                  "id": "sell",
+                  "type": "openregister.object-write",
+                  "config": {
+                    "register": "petstore",
+                    "schema": "pet",
+                    "operation": "update",
+                    "match": [
+                      {
+                        "property": "uuid",
+                        "value": "{{ id }}"
+                      }
+                    ],
+                    "fields": {
+                      "status": "sold"
+                    }
+                  }
+                },
+                {
+                  "id": "end",
+                  "type": "openregister.end",
+                  "config": {}
+                }
+              ],
+              "edges": [
+                {
+                  "id": "start>sell",
+                  "from": "start",
+                  "to": "sell"
+                },
+                {
+                  "id": "sell>end",
+                  "from": "sell",
+                  "to": "end"
+                }
+              ]
+            }
+          ]
         },
         "type": "object",
         "required": ["name", "category", "status"],
