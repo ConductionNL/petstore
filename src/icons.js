@@ -22,6 +22,7 @@ import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.v
 import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import History from 'vue-material-design-icons/History.vue'
 import LinkVariant from 'vue-material-design-icons/LinkVariant.vue'
+import MapMarkerOutline from 'vue-material-design-icons/MapMarkerOutline.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import Package from 'vue-material-design-icons/Package.vue'
 import Paw from 'vue-material-design-icons/Paw.vue'
@@ -42,6 +43,7 @@ export default {
 	FolderOutline,
 	History,
 	LinkVariant,
+	MapMarkerOutline,
 	MapMarkerPath,
 	Package,
 	Paw,

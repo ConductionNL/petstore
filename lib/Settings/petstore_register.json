@@ -3,7 +3,7 @@
   "info": {
     "title": "PetStore Register",
     "description": "Categories, pets, and orders for the PetStore app.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "features": [
     {
@@ -223,7 +223,7 @@
       "order": {
         "slug": "order",
         "icon": "Receipt",
-        "version": "0.6.0",
+        "version": "0.7.0",
         "title": "Order",
         "description": "A customer order for a pet — the base order/agreement primitive shared with other Conduction order-bearing apps (concrete kinds discriminate via orderType). PetStore populates it as a `sales` order per pet purchase.",
         "type": "object",
@@ -258,6 +258,7 @@
           "description":       { "type": "string", "title": "Description", "description": "Free-text description of what was ordered, shown on the order detail page and on any generated document.", "nullable": true },
           "quantity":          { "type": "integer", "title": "Quantity", "description": "Number of units of the referenced pet on this order line. One of the three fields the portal create-action may set.", "minimum": 1, "example": 1 },
           "shipDate":          { "type": "string", "title": "Ship Date", "description": "Date and time the pet is expected to be handed over or shipped. One of the three fields the portal create-action may set.", "format": "date-time", "nullable": true },
+          "deliveryAddressId": { "type": "string", "title": "Delivery address (BAG)", "description": "BAG nummeraanduiding identification (16 digits) of the address the pet is delivered to. The order page shows that address from the BAG through OpenRegister's external-register leaf.", "pattern": "^[0-9]{16}$", "nullable": true },
           "status":            { "type": "string", "title": "Status", "description": "Lifecycle state of the order: `placed`, `approved`, `delivered` or `cancelled`. `POST /api/orders/{id}/cancel` is the only route that moves it to `cancelled` (REQ-ORDER-CANCEL-001).", "enum": ["placed", "approved", "delivered", "cancelled"] },
           "complete":          { "type": "boolean", "title": "Complete", "description": "True once the order has been fully handled and needs no further action. Independent of `status`, which records where it got to.", "default": false },
           "customer":          { "type": "string", "title": "Customer", "nullable": true, "description": "Nextcloud UID of the user who placed the order (display-only, not an authorization boundary)." },
