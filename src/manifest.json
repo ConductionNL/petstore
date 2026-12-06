@@ -4,6 +4,14 @@
 	"dependencies": [
 		"openregister"
 	],
+	"features": [
+		{
+			"key": "orders",
+			"label": "Orders",
+			"description": "Take and track pet orders. Off hides the Orders page and its menu entry.",
+			"default": true
+		}
+	],
 	"menu": [
 		{
 			"id": "Dashboard",
@@ -31,7 +39,10 @@
 			"label": "Orders",
 			"icon": "ClipboardListOutline",
 			"route": "Orders",
-			"order": 40
+			"order": 40,
+			"visibleIf": {
+				"feature": "orders"
+			}
 		},
 		{
 			"id": "Documentation",
@@ -643,6 +654,9 @@
 				"sidebar": {
 					"enabled": false
 				}
+			},
+			"visibleIf": {
+				"feature": "orders"
 			}
 		},
 		{
@@ -783,6 +797,9 @@
 						}
 					]
 				}
+			},
+			"visibleIf": {
+				"feature": "orders"
 			}
 		},
 		{
